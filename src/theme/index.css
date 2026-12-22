@@ -94,6 +94,9 @@ body::before {
 .input:focus { border-color: var(--color-gold); }
 }
 
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 .safe-top { padding-top: max(env(safe-area-inset-top), 0.75rem); }
 .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
 

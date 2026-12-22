@@ -4,14 +4,18 @@ A Hunger Games–style battle simulator for me and my friends. Fill a board with
 
 It's a web app that runs in any phone browser. No app store.
 
-## Features (Phase 1)
+## Features
 - **Classic** (12 districts × 2 tributes) or **Custom** (2–48 contestants)
 - A simulation engine where relationships, traits, hunger, thirst, wounds and time of day tilt the odds, but never decide the outcome
 - 160+ original events, from common to legendary, plus a fight system where bigger sides usually (not always) win
 - A live feed with names colour-coded by what happened to them, a day/night clock you can pause, speed up or skip, the Fallen screen at midnight and a Victor screen with awards
 - Games save automatically and resume where you left off
 
-Coming next: photos and a saved contestant pool, relationship editing, an animated arena map, and watching games live with friends. See the [roadmap](docs/ICEHG_SPEC.md#13-build-phases).
+- Photos (take one or pick from your library), a saved contestant pool, and relationship editing on the create screen
+- An animated arena map: everyone's photo walks around the arena, meets up for each event as it appears, and the map shows fights, deaths, alliances and Gamemaker attacks; day turns to night; tap anyone for their card (traits, kills, who they like and hate)
+- Pop-up updates over the map, the feed as a pull-up sheet on phones or a sidebar on bigger screens, a cannon for every death, and the screen stays on while you watch
+
+Coming next: watching games live with friends. See the [roadmap](docs/ICEHG_SPEC.md#13-build-phases).
 
 ## Run it
 You need [Node.js](https://nodejs.org) (the LTS version).

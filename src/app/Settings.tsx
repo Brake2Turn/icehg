@@ -7,7 +7,7 @@ import { PACE_LABEL } from '../features/feed/paceLabels';
 import { useSettings } from '../store/settings';
 
 export function Settings() {
-  const { defaultPace, setDefaultPace, devTools, setDevTools } = useSettings();
+  const { defaultPace, setDefaultPace, devTools, setDevTools, sound, setSound, toasts, setToasts, keepAwake, setKeepAwake } = useSettings();
   const taps = useRef(0);
   const [msg, setMsg] = useState('');
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -24,6 +24,29 @@ export function Settings() {
                 <div className="text-xs text-mute">{PACE_LABEL[p].detail}</div>
               </button>
             ))}
+          </div>
+        </section>
+
+        <section className="glass rounded-2xl p-4 flex flex-col gap-4">
+          <div className="font-display uppercase tracking-wider text-base">While watching</div>
+          <Toggle label="Sound" detail={isIos ? 'The cannon, when someone dies. Follows the silent switch on iPhone.' : 'The cannon, when someone dies.'} on={sound} onChange={setSound} />
+          <Toggle label="Keep the screen on" detail="While a game is playing." on={keepAwake} onChange={setKeepAwake} />
+          <div>
+            <div className="font-medium">Pop-up updates</div>
+            <div className="text-xs text-mute mb-2">Over the map, as things happen. At 5x and faster, only the big moments pop up.</div>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  ['all', 'All'],
+                  ['major', 'Big moments'],
+                  ['off', 'Off'],
+                ] as const
+              ).map(([v, label]) => (
+                <button key={v} onClick={() => setToasts(v)} className={`rounded-xl py-2 border text-sm ${toasts === v ? 'border-gold text-gold bg-gold/10' : 'border-line'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -79,5 +102,19 @@ export function Settings() {
         </button>
       </div>
     </Screen>
+  );
+}
+
+function Toggle({ label, detail, on, onChange }: { label: string; detail: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button className="flex items-center gap-3 text-left" onClick={() => onChange(!on)} role="switch" aria-checked={on}>
+      <div className="flex-1">
+        <div className="font-medium">{label}</div>
+        <div className="text-xs text-mute">{detail}</div>
+      </div>
+      <span className={`w-11 h-6 rounded-full p-0.5 transition-colors ${on ? 'bg-gold' : 'bg-white/15'}`}>
+        <span className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`} />
+      </span>
+    </button>
   );
 }

@@ -7,6 +7,15 @@ import { listNames } from './outcomes';
 export const GROUP_COLOURS = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#BBBBBB'];
 const HEALTH: Record<string, string> = { healthy: 'Healthy', wounded: 'Injured', critical: 'Badly hurt' };
 
+/** Each alliance's colour and letter, in the same order everywhere (Contestants screen, map, contestant card). */
+export function groupBadges(view: ViewState): Record<string, { letter: string; colour: string }> {
+  const out: Record<string, { letter: string; colour: string }> = {};
+  Object.values(view.groups)
+    .filter((g) => g.members.length > 1)
+    .forEach((g, i) => (out[g.id] = { letter: String.fromCharCode(65 + (i % 26)), colour: GROUP_COLOURS[g.colour % GROUP_COLOURS.length]! }));
+  return out;
+}
+
 /** The Contestants screen: alliances, people on their own, and the fallen. */
 export function Roster({
   view,
@@ -27,6 +36,7 @@ export function Roster({
   const nameOf = (id: string) => people[id]?.name ?? '?';
   const all = Object.values(view.contestants);
   const groups = Object.values(view.groups).filter((g) => g.members.length > 1);
+  const badges = groupBadges(view);
   const solo = all.filter((c) => c.alive && !c.groupId);
   const fallen = all.filter((c) => !c.alive).sort((a, b) => (b.deathMinute ?? 0) - (a.deathMinute ?? 0));
   const alive = all.length - fallen.length;
@@ -77,13 +87,13 @@ export function Roster({
           <section className="mb-5">
             <h3 className="text-xs uppercase tracking-[0.2em] text-mute mb-2">Alliances</h3>
             <div className="flex flex-col gap-3">
-              {groups.map((g, i) => {
-                const colour = GROUP_COLOURS[g.colour % GROUP_COLOURS.length]!;
+              {groups.map((g) => {
+                const { colour, letter } = badges[g.id]!;
                 return (
                   <div key={g.id} className="rounded-2xl p-2.5 border" style={{ borderColor: `${colour}88`, background: `${colour}12` }}>
                     <div className="flex items-center gap-2 px-1 pb-2">
                       <span className="w-5 h-5 rounded-md text-[11px] font-bold flex items-center justify-center text-ink" style={{ background: colour }}>
-                        {String.fromCharCode(65 + i)}
+                        {letter}
                       </span>
                       <span className="text-sm font-medium truncate">{listNames(g.members.map(nameOf))}</span>
                     </div>

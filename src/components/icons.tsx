@@ -26,3 +26,17 @@ export const SkipIcon = ({ className }: P) => (
     <path d="M2 5.2v13.6a1 1 0 0 0 1.57.82L12 13.7v5.1a1 1 0 0 0 1.57.82l9-6.8a1 1 0 0 0 0-1.64l-9-6.8A1 1 0 0 0 12 5.2v5.1L3.57 4.38A1 1 0 0 0 2 5.2z" />
   </svg>
 );
+/** Follow the action: a target. */
+export const FollowIcon = ({ className }: P) => (
+  <svg {...base(className)} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
+    <circle cx="12" cy="12" r="7" />
+    <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+    <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+  </svg>
+);
+/** Show the whole arena: four corners. */
+export const FitIcon = ({ className }: P) => (
+  <svg {...base(className)} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+);

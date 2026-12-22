@@ -1,24 +1,56 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import Cropper from 'react-easy-crop';
 import { Avatar } from '../../components/Avatar';
 import { cropToDataUrl, readFile, type Area } from './photo';
 
-/** One button: the phone offers Take Photo or Photo Library; then a circular crop. */
+/** Phones and tablets get a camera button; desktop browsers ignore `capture`, so there it would just open a file picker. */
+function hasTouchCamera(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+}
+
+/**
+ * Two buttons, then a circular crop:
+ * - Take photo: opens the camera straight away (rear camera, since you're photographing someone else).
+ * - Choose photo: opens the photo library.
+ */
 export function PhotoPicker({ name, photo, onChange }: { name: string; photo?: string; onChange: (p: string | undefined) => void }) {
-  const input = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const libraryInput = useRef<HTMLInputElement>(null);
+  const [canTakePhoto] = useState(hasTouchCamera);
   const [src, setSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Area | null>(null);
   const [error, setError] = useState('');
 
+  const onPicked = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      setError('');
+      setSrc(await readFile(f));
+      setZoom(1);
+      setCrop({ x: 0, y: 0 });
+    } catch {
+      setError("That photo couldn't be opened. Try another one.");
+    }
+  };
+
   return (
     <div className="flex items-center gap-4">
       <Avatar name={name || '?'} photo={photo} size={72} />
       <div className="flex flex-col gap-2">
-        <button type="button" className="btn btn-ghost !py-2 text-sm" onClick={() => input.current?.click()}>
-          {photo ? 'Change photo' : 'Add photo'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {canTakePhoto && (
+            <button type="button" className="btn btn-gold !py-2 text-sm" onClick={() => cameraInput.current?.click()}>
+              {photo ? 'Retake photo' : 'Take photo'}
+            </button>
+          )}
+          <button type="button" className="btn btn-ghost !py-2 text-sm" onClick={() => libraryInput.current?.click()}>
+            {canTakePhoto ? 'Choose photo' : photo ? 'Change photo' : 'Add photo'}
+          </button>
+        </div>
         {photo && (
           <button type="button" className="text-xs text-mute underline text-left" onClick={() => onChange(undefined)}>
             Remove photo
@@ -26,26 +58,8 @@ export function PhotoPicker({ name, photo, onChange }: { name: string; photo?: s
         )}
         {error && <div className="text-xs text-chip-red">{error}</div>}
       </div>
-      <input
-        ref={input}
-        id="photo-input"
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={async (e) => {
-          const f = e.target.files?.[0];
-          e.target.value = '';
-          if (!f) return;
-          try {
-            setError('');
-            setSrc(await readFile(f));
-            setZoom(1);
-            setCrop({ x: 0, y: 0 });
-          } catch {
-            setError("That photo couldn't be opened. Try another one.");
-          }
-        }}
-      />
+      <input ref={cameraInput} id="photo-camera" type="file" accept="image/*" capture="environment" className="hidden" onChange={onPicked} />
+      <input ref={libraryInput} id="photo-input" type="file" accept="image/*" className="hidden" onChange={onPicked} />
       {src && (
         <div className="fixed inset-0 z-[60] bg-black flex flex-col">
           <div className="relative flex-1">
