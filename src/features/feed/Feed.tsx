@@ -4,7 +4,7 @@ import { NameText } from './NameText';
 import type { Outcome, Tone } from './outcomes';
 
 /** Card edge by the biggest thing that happened (no glow). */
-const BORDER: Record<Tone, string> = {
+export const BORDER: Record<Tone, string> = {
   pink: 'border-chip-pink',
   red: 'border-chip-red',
   purple: 'border-chip-purple',
@@ -13,7 +13,7 @@ const BORDER: Record<Tone, string> = {
   orange: 'border-chip-orange',
   green: 'border-chip-green/70',
 };
-const TEXT: Record<Tone, string> = {
+export const TEXT: Record<Tone, string> = {
   pink: 'text-chip-pink',
   red: 'text-chip-red',
   purple: 'text-chip-purple',
@@ -39,6 +39,7 @@ export function Feed({
   nameOf,
   filter,
   onName,
+  onCard,
   outcomes,
 }: {
   outcomes: Map<number, Outcome>;
@@ -47,6 +48,8 @@ export function Feed({
   nameOf: (id: string) => string;
   filter: FeedFilter;
   onName: (id: string) => void;
+  /** Tapping a card (not a name): show where it happened on the map. */
+  onCard?: (seq: number) => void;
 }) {
   const rows = useMemo(
     () => log.slice(0, revealed).filter((e): e is Row => (e.kind === 'event' || e.kind === 'midnight') && matches(e as Row, filter)),
@@ -105,7 +108,9 @@ export function Feed({
               <div key={e.seq}>
                 {header && <DayHeader day={day} />}
                 <div
-                  className={`glass rounded-xl px-3 flex gap-3 fade-in ${e.category === 'gamemaker' ? 'hazard py-4' : 'py-2.5'} ${
+                  role={onCard ? 'button' : undefined}
+                  onClick={onCard ? () => onCard(e.seq) : undefined}
+                  className={`glass rounded-xl px-3 flex gap-3 fade-in ${onCard ? 'cursor-pointer active:bg-white/5' : ''} ${e.category === 'gamemaker' ? 'hazard py-4' : 'py-2.5'} ${
                     e.rarity === 'legendary' ? 'legendary' : ''
                   } ${border ? `${BORDER[border]} border-[1.5px]` : e.rarity === 'legendary' ? 'border-gold border-[1.5px]' : ''}`}
                 >

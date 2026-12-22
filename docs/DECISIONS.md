@@ -101,3 +101,43 @@ These override §8.1 and §8.3 of the spec at the owner's request.
 This overrides §5.2's "one button" for photos.
 - **Phones and tablets get two buttons: "Take photo"** (gold) opens the camera straight away, using the rear camera because you're usually photographing someone else (the camera app can still flip to selfie). **"Choose photo"** opens the library. Both go through the same circular crop and 256×256 resize. With a photo already set, the camera button reads "Retake photo".
 - **On computers** (no touchscreen, detected with `(pointer: coarse)`) only the single "Add photo" / "Change photo" button shows, because desktop browsers ignore `capture` and would just open a file picker.
+
+## Phase 3
+
+### Drawing the map
+- **Canvas 2D instead of PixiJS.** 48 photo markers plus effects is light work for the browser's built-in canvas (60 fps with 24 tributes and ~53 fps with 48 at 10x on a slow, GPU-less test machine). It adds nothing to the download, needs no WebGL (which iPhones can drop when the app is in the background), and keeps the map code in plain TypeScript. Code: `src/features/arena/`.
+- **The background is painted once** (procedural biomes, zone names, the Cornucopia with 24 pedestals and the horn, the force field) and cached at a few sizes, repainting only when you zoom in a lot. It's easy to swap in real art later (`paint.ts`).
+- **Markers keep the same size when you zoom** (34 px on phones, 38 on bigger screens), so zooming in spreads a crowd out. A light spacing pass nudges overlapping markers apart. Names appear under markers once you zoom in (and always for the selected person), skipping any that would overlap.
+- **Badges:** alliance colour ring plus the alliance letter (top left, same letters as the Contestants screen, via `groupBadges`), district number (bottom right, Classic). Injured: pulsing red ring (faster when badly hurt). Dead: greyscale, red ✕, 60% opacity.
+- **Light:** continuous night darkness from 17:00 to 20:00 and back from 04:00 to 07:00, a warm wash around 06:00 and a purple one around 19:00, and stars outside the arena at night.
+- **Closed zones** are hatched and labelled BURNT OUT (fire wall) or FLOODED. **Hazards** wash over their zone (or the whole arena) in a colour that fits: fire orange, flood blue, acid green, fog yellow, mutts red, rockslides brown, cold pale blue, screech purple. **The feast table** appears at the Cornucopia from the drop until the feast ends.
+
+### Where people are (`positions.ts`, tested in `positions.test.ts`)
+- **Everyone starts on a pedestal** around the Cornucopia. Each time someone arrives in a zone they get their own spot there; alliance members stand around their alliance's spot instead.
+- **Walking:** journeys come straight from the log's move entries (departure and arrival times). Walks between neighbouring outer zones follow the ring; walks to or from the Cornucopia go straight.
+- **Meetings:** before any event with two or more people (not Gamemaker events), the people in it walk to meet each other, arriving as the text appears; they stay together briefly, then drift back. The lead-in is ~2.8 real seconds at 1x (2.8 ÷ √speed at higher speeds), the stay ~2.2 s, the drift back ~1.4 s, all converted to game minutes for the pace and never longer than a tick.
+- **The dead never move**: they're frozen where they died and stay on the map until the next Fallen screen, then move to the **Fallen rail** at the top of the map (tap a face for their card).
+- **Idle wander** (a few units, cosmetic) pauses when the game is paused. Turned off, along with the walking animations, when the phone asks for reduced motion.
+
+### The camera
+- **Opening shot:** a new game starts zoomed in on the Cornucopia so the pedestals and faces are visible, and pulls back to the whole arena at 10:40, once the Bloodbath is over. Any pan, zoom or focus ends it early.
+- **Follow** (off by default, remembered) points the camera at each new event. Dragging the map turns it off. The ⛶ button shows the whole arena; double-tapping empty map does the same.
+- Pinch or scroll-wheel to zoom (1x–4.5x), drag to pan.
+
+### Taps (keeping the owner's Phase 2 choice)
+- **A marker on the map** (or a face on the Fallen rail) opens the new **contestant card**.
+- **A name in the feed, or a person on the Contestants screen**, still filters the feed to just them (owner's choice before Phase 2), and now also points the map at them. A **Profile** button beside the "Only … · show everyone" chip opens their card, and the card has a **Show only …'s events** button.
+- **A feed card** (not a name) shows where it happened on the map; on phones the feed drops back to its peek height so you can see it.
+
+### Feed, pop-ups and the card
+- **Phones (portrait):** the map fills the screen and the feed is a bottom sheet: peek (the latest event shows), half, or full. Tap the handle to switch between peek and half, or drag it. **Landscape and wider screens** get the feed as a sidebar instead.
+- **Pop-ups (§8.2):** phones show at most two at a time, two lines each, so the map stays visible; wider screens show up to three. With the sidebar on screen, "All" pop-ups behaves like "Big moments" (the sidebar already shows everything). At 5x and faster only big moments pop up. "Big moments" = major or lethal events, Gamemaker events, legendary moments, and anything with a pink, red, purple, cyan or blue card edge. Everything else is counted in a "+N more events in the feed" chip. Pop-ups hide while the feed is full-height, and during the Fallen and Victor screens.
+- **Contestant card (§8.5):** photo, district, status (and the event that killed them), kills, saves, weapon, what they're carrying, alliance, traits as bars, and relationships: the top three they like and dislike, with a switch to "What others think" of them.
+
+### Sound and screen
+- **The cannon** is synthesised with Web Audio (no sound file). Phones only allow sound after a tap, so the first tap anywhere in the app unlocks it (the Start button counts). One cannon per death as it appears (up to four in a volley, none when skipping far ahead), plus a quieter cannon for each face on the Fallen screen. On iPhone it follows the silent switch. Android phones also give a short buzz.
+- **Keep the screen on** (on by default) holds a screen wake lock only while a game is actually playing.
+- New **Settings → While watching**: Sound, Keep the screen on, Pop-up updates (All / Big moments / Off).
+
+### Fixes
+- **The Fallen screen** scrolls when lots of people die on one day (the title used to be cut off) and switches to two columns for more than six names.

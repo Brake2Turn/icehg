@@ -116,6 +116,14 @@ export function useGame(rec: GameRecord) {
     };
   }, [save]);
 
+  /** The game minute right now, for things drawn every frame (the map). Holds still while the Fallen screen is up. */
+  const getNow = useCallback(() => {
+    let v = gameNow(clockRef.current, Date.now());
+    const f = fallenRef.current;
+    if (f && v > f.entry.quietUntil) v = f.entry.quietUntil;
+    return Math.min(v, victorMinute);
+  }, [victorMinute]);
+
   const view: ViewState = folder.at(t);
   const revealed = revealedCount(rec.log, t);
 
@@ -138,5 +146,5 @@ export function useGame(rec: GameRecord) {
     },
   };
 
-  return { clock, t, view, revealed, fallen, controls, finished: t >= victorMinute };
+  return { clock, t, view, revealed, fallen, controls, getNow, finished: t >= victorMinute };
 }

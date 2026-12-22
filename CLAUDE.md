@@ -3,10 +3,10 @@
 Hunger Games–style battle simulator, installable web app (PWA). Full spec: `docs/ICEHG_SPEC.md`. Judgement calls not in the spec: `docs/DECISIONS.md` (add to it whenever you make one).
 
 ## Current phase
-**Phase 2 — Full create screen + contestant pool: built, awaiting the owner's "next phase"** (Phase 3 is the arena map). Build one phase at a time (§13 of the spec); at the end of each phase run the tests, stop, and report (what was built, how to try it on a phone, decisions made).
+**Phase 3 — The arena map: built, awaiting the owner's "next phase"** (Phase 4 is online spectating). Build one phase at a time (§13 of the spec); at the end of each phase run the tests, stop, and report (what was built, how to try it on a phone, decisions made).
 
 ## Stack
-React + TypeScript (strict) + Vite, React Router, Tailwind CSS v4, Zustand, Dexie (IndexedDB), zod (tests only), vite-plugin-pwa, Vitest. Hosting: Vercel (auto-deploys from GitHub). Phase 3 adds PixiJS; Phase 4 adds Supabase.
+React + TypeScript (strict) + Vite, React Router, Tailwind CSS v4, Zustand, Dexie (IndexedDB), zod (tests only), vite-plugin-pwa, Vitest. Hosting: Vercel (auto-deploys from GitHub). The arena map is drawn with the browser's Canvas 2D (no PixiJS, see DECISIONS.md, Phase 3). Phase 4 adds Supabase.
 
 ## Folder layout
 ```
@@ -22,10 +22,12 @@ React + TypeScript (strict) + Vite, React Router, Tailwind CSS v4, Zustand, Dexi
   /app             Home, Settings, router
   /features/setup  mode select, create screen (tributes + relationships), Add sheet, photo crop, startGame
   /features/pool   contestant pool screen + usePool
-  /features/feed   game screen, feed, name chips, Fallen + Victor overlays, roster
+  /features/arena  the map: geometry, timeline (per-person index of the log), positions (tested), painting, ArenaMap + Fallen rail
+  /features/feed   game screen, feed + phone feed sheet, pop-ups, contestant card, Fallen + Victor overlays, roster
   /features/lab    Event Lab, Sim stats (dev tools: tap the version number 7× in Settings)
   /data            Dexie schema + GameRepository / PoolRepository
   /store           Zustand stores (settings, draft board)
+  /lib             sound (synthesised cannon), hooks (media queries, reduced motion, wake lock)
   /theme           Tailwind theme + global CSS
 /docs              spec + decisions
 ```
