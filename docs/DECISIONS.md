@@ -97,6 +97,23 @@ These override §8.1 and §8.3 of the spec at the owner's request.
 - **In Custom mode**, slots are removed with the ✕ beside them (Tributes view only).
 - **Taking a photo in the claude.ai link** depends on what the phone allows inside that page; "choose from library" always works.
 
+### Owner's notes after Phase 2: pacing and quirks
+- **No pace choice.** Every new game uses the Standard pace (one game day ≈ 12 minutes). Playback has four controls: **Slow** (half speed; tap again for normal), **Pause/Play**, **Fast** (4×; tap again for normal) and **Skip** (jump to the end of the day, where the Fallen screen appears). "Next event" and the 2×/5×/10× buttons are gone. Older saved games keep the pace they were made with.
+- **No random stats.** Everyone starts with every trait at 5 (equal). The traits still exist inside the engine, but only quirks change them, and they're no longer shown anywhere.
+- **Quirks**: optional, at most one per contestant, picked in the Add sheet or the pool editor and saved with the pool entry. Effects (numbers in `engine/tuning.ts` → `QUIRK_EFFECTS`; names/descriptions in `engine/core/quirks.ts`):
+  - **Career**: strong and ruthless (goes looking for fights); 30% chance a killing blow in a fight leaves them injured instead; outcomes that would kill them ×0.7; everyone else starts −20 toward them.
+  - **Young**: fight score ×0.8; everyone else starts +20 toward them.
+  - **People person**: alliance events ×2; fight score ×0.75 when fighting alone.
+  - **Psycho**: alliance events ×0.35; fight score ×2.1 when fighting alone (so they usually beat two attackers); very ruthless; everyone else starts −10 toward them.
+  - **Survivalist** (new): hunger and thirst rise 30% slower; better at foraging and surviving the Gamemakers; outcomes that would kill them ×0.8.
+  - **Sneaky** (new): high stealth (harder to find, better ambushes and escapes); outcomes that would kill them ×0.75.
+  - **Loyal** (new): betrayal chance ×0.15; twice as likely to save someone.
+  - **Backstabber** (new): betrayal chance ×3; cunning and ruthless; everyone else starts −5 toward them.
+  "Everyone else starts …" changes show on the Relationships board, and manual edits still override them.
+- Measured over 300 games each (one quirky contestant among 23 plain ones; a plain contestant wins ~4.7%): Career wins ~8%, People person and Survivalist ~6%, Sneaky ~5%, Loyal ~5%, Young ~4%, Psycho ~3% (dangerous alone but has nobody to save them), Backstabber ~5% (betrays far more). `engine/tests/quirks.test.ts` checks the headline effects.
+- `npm run sim:stats` uses casts without quirks, so its numbers describe the plain game.
+- **Every quirk now has a pro and a con** (owner's request), shown as separate "Pro" / "Con" lines in the picker. Changes from the list above: Career's dislike −25 (was −20); Survivalist fights at ×0.7; Sneaky starts −15 with everyone ("nobody trusts them"); Loyal is 3× as likely to be the one picked when an ally betrays the alliance; Backstabber starts −10 with everyone and alliance events ×0.8. New effect field `betrayalTarget`. Win rates over 300 games each (plain ≈ 4.7%): Career 6.7%, People person 6.3%, Survivalist 6.3%, Sneaky 5.7%, Loyal 5.7%, Young 4.0%, Backstabber 3.7%, Psycho 3.3%.
+
 ### Owner's note after Phase 2: a dedicated camera button
 This overrides §5.2's "one button" for photos.
 - **Phones and tablets get two buttons: "Take photo"** (gold) opens the camera straight away, using the rear camera because you're usually photographing someone else (the camera app can still flip to selfie). **"Choose photo"** opens the library. Both go through the same circular crop and 256×256 resize. With a photo already set, the camera button reads "Retake photo".
@@ -105,7 +122,7 @@ This overrides §5.2's "one button" for photos.
 ## Phase 3
 
 ### Drawing the map
-- **Canvas 2D instead of PixiJS.** 48 photo markers plus effects is light work for the browser's built-in canvas (60 fps with 24 tributes and ~53 fps with 48 at 10x on a slow, GPU-less test machine). It adds nothing to the download, needs no WebGL (which iPhones can drop when the app is in the background), and keeps the map code in plain TypeScript. Code: `src/features/arena/`.
+- **Canvas 2D instead of PixiJS.** 48 photo markers plus effects is light work for the browser's built-in canvas (60 fps with 24 tributes and ~53 fps with 48 at high speed on a slow, GPU-less test machine). It adds nothing to the download, needs no WebGL (which iPhones can drop when the app is in the background), and keeps the map code in plain TypeScript. Code: `src/features/arena/`.
 - **The background is painted once** (procedural biomes, zone names, the Cornucopia with 24 pedestals and the horn, the force field) and cached at a few sizes, repainting only when you zoom in a lot. It's easy to swap in real art later (`paint.ts`).
 - **Markers keep the same size when you zoom** (34 px on phones, 38 on bigger screens), so zooming in spreads a crowd out. A light spacing pass nudges overlapping markers apart. Names appear under markers once you zoom in (and always for the selected person), skipping any that would overlap.
 - **Badges:** alliance colour ring plus the alliance letter (top left, same letters as the Contestants screen, via `groupBadges`), district number (bottom right, Classic). Injured: pulsing red ring (faster when badly hurt). Dead: greyscale, red ✕, 60% opacity.
@@ -115,7 +132,7 @@ This overrides §5.2's "one button" for photos.
 ### Where people are (`positions.ts`, tested in `positions.test.ts`)
 - **Everyone starts on a pedestal** around the Cornucopia. Each time someone arrives in a zone they get their own spot there; alliance members stand around their alliance's spot instead.
 - **Walking:** journeys come straight from the log's move entries (departure and arrival times). Walks between neighbouring outer zones follow the ring; walks to or from the Cornucopia go straight.
-- **Meetings:** before any event with two or more people (not Gamemaker events), the people in it walk to meet each other, arriving as the text appears; they stay together briefly, then drift back. The lead-in is ~2.8 real seconds at 1x (2.8 ÷ √speed at higher speeds), the stay ~2.2 s, the drift back ~1.4 s, all converted to game minutes for the pace and never longer than a tick.
+- **Meetings:** before any event with two or more people (not Gamemaker events), the people in it walk to meet each other, arriving as the text appears; they stay together briefly, then drift back. The lead-in is ~2.8 real seconds at normal speed and on Slow (2.8 ÷ √4 = 1.4 s on Fast), the stay ~2.2 s, the drift back ~1.4 s, all converted to game minutes for the pace and never longer than a tick.
 - **The dead never move**: they're frozen where they died and stay on the map until the next Fallen screen, then move to the **Fallen rail** at the top of the map (tap a face for their card).
 - **Idle wander** (a few units, cosmetic) pauses when the game is paused. Turned off, along with the walking animations, when the phone asks for reduced motion.
 
@@ -131,8 +148,8 @@ This overrides §5.2's "one button" for photos.
 
 ### Feed, pop-ups and the card
 - **Phones (portrait):** the map fills the screen and the feed is a bottom sheet: peek (the latest event shows), half, or full. Tap the handle to switch between peek and half, or drag it. **Landscape and wider screens** get the feed as a sidebar instead.
-- **Pop-ups (§8.2):** phones show at most two at a time, two lines each, so the map stays visible; wider screens show up to three. With the sidebar on screen, "All" pop-ups behaves like "Big moments" (the sidebar already shows everything). At 5x and faster only big moments pop up. "Big moments" = major or lethal events, Gamemaker events, legendary moments, and anything with a pink, red, purple, cyan or blue card edge. Everything else is counted in a "+N more events in the feed" chip. Pop-ups hide while the feed is full-height, and during the Fallen and Victor screens.
-- **Contestant card (§8.5):** photo, district, status (and the event that killed them), kills, saves, weapon, what they're carrying, alliance, traits as bars, and relationships: the top three they like and dislike, with a switch to "What others think" of them.
+- **Pop-ups (§8.2):** phones show at most two at a time, two lines each, so the map stays visible; wider screens show up to three. With the sidebar on screen, "All" pop-ups behaves like "Big moments" (the sidebar already shows everything). On Fast only big moments pop up. "Big moments" = major or lethal events, Gamemaker events, legendary moments, and anything with a pink, red, purple, cyan or blue card edge. Everything else is counted in a "+N more events in the feed" chip. Pop-ups hide while the feed is full-height, and during the Fallen and Victor screens.
+- **Contestant card (§8.5):** photo, district, status (and the event that killed them), kills, saves, weapon, what they're carrying, alliance, their quirk with its pro and con (traits stay hidden, per the owner's quirks notes), and relationships: the top three they like and dislike, with a switch to "What others think" of them.
 
 ### Sound and screen
 - **The cannon** is synthesised with Web Audio (no sound file). Phones only allow sound after a tap, so the first tap anywhere in the app unlocks it (the Start button counts). One cannon per death as it appears (up to four in a volley, none when skipping far ahead), plus a quieter cannon for each face on the Fallen screen. On iPhone it follows the silent switch. Android phones also give a short buzz.

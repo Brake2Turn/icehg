@@ -1,5 +1,5 @@
 // Pop-up updates over the map (§8.2): up to three at a time, a gap between them, and a "+N events" chip
-// for everything that isn't shown (at 5x and above, only the big moments pop up).
+// for everything that isn't shown (on Fast, only the big moments pop up).
 import { useEffect, useRef, useState } from 'react';
 import type { EventEntry, LogEntry } from '../../../engine';
 import { Avatar } from '../../components/Avatar';
@@ -49,7 +49,8 @@ export function Toasts({
   const last = useRef(revealed);
   const lastShown = useRef(0);
   const moreAt = useRef(0);
-  const fast = speed >= 5;
+  /** Fast playback (4x): only the big moments pop up. */
+  const fast = speed > 1;
 
   useEffect(() => {
     const prev = last.current;

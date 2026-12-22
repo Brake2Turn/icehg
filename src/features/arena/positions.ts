@@ -18,7 +18,7 @@ export type MotionParams = { lead: number; hold: number; relax: number };
  */
 export function motionParams(speed: number, pace: Pace, reducedMotion: boolean): MotionParams {
   if (reducedMotion) return { lead: 0, hold: 0, relax: 0 };
-  const gps = GAME_MIN_PER_SEC[pace] * Math.max(speed, 1);
+  const gps = GAME_MIN_PER_SEC[pace] * Math.max(speed, 0.1);
   const k = 1 / Math.sqrt(Math.max(1, speed));
   const cap = TICK_MIN * 0.9;
   return { lead: Math.min(cap, 2.8 * k * gps), hold: Math.min(cap, 2.2 * k * gps), relax: Math.min(cap, 1.4 * k * gps) };
@@ -95,21 +95,29 @@ export function positionAt(tl: Timeline, view: ViewState, id: string, t: number,
   // The dead never move: everything is worked out at the moment they died.
   if (c && !c.alive && c.deathMinute !== null && t > c.deathMinute) t = c.deathMinute;
   let p = basePosition(tl, view, id, t);
+  if (m.lead <= 0 && m.hold <= 0) return p; // reduced motion: no walking to meetings
   const list = tl.meets[id] ?? [];
   const i = lastAtOrBefore(list, t, (e) => e.gameMinute);
-  if (i >= 0) {
-    const e = list[i]!;
-    const since = t - e.gameMinute;
-    const hold = since <= m.hold;
-    if (hold || since <= m.hold + m.relax) {
-      const s = hold ? 1 : 1 - smoothstep((since - m.hold) / Math.max(1e-6, m.relax));
-      p = lerpVec(p, meetSlots(tl, view, e, cache).get(id)!, s);
-    }
+  const prev = i >= 0 ? list[i]! : null;
+  const next = i + 1 < list.length ? list[i + 1]! : null;
+  // Two meetings close together: finish the first one, then walk straight on to the next.
+  const gap = prev && next ? next.gameMinute - prev.gameMinute : Infinity;
+  const hold = Math.min(m.hold, gap / 2);
+  const lead = Math.min(m.lead, gap - hold);
+  const relax = Math.min(m.relax, Math.max(0, gap - hold - lead));
+  const leadStart = next && lead > 0 ? next.gameMinute - lead : Infinity;
+  if (prev) {
+    // How much they're still standing at the last meeting at minute x (1 = there, 0 = back at their spot).
+    const stay = (x: number) => {
+      const since = x - prev.gameMinute;
+      if (since <= hold) return 1;
+      if (relax <= 0 || since >= hold + relax) return 0;
+      return 1 - smoothstep((since - hold) / relax);
+    };
+    // Once they set off for the next meeting, they walk from wherever they were at that moment.
+    const s = stay(Math.min(t, leadStart));
+    if (s > 0) p = lerpVec(p, meetSlots(tl, view, prev, cache).get(id)!, s);
   }
-  if (m.lead > 0 && i + 1 < list.length) {
-    const e = list[i + 1]!;
-    const until = e.gameMinute - t;
-    if (until <= m.lead) p = lerpVec(p, meetSlots(tl, view, e, cache).get(id)!, smoothstep(1 - until / m.lead));
-  }
+  if (next && t >= leadStart) p = lerpVec(p, meetSlots(tl, view, next, cache).get(id)!, smoothstep((t - leadStart) / lead));
   return p;
 }

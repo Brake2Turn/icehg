@@ -52,7 +52,8 @@ describe('arena positions', () => {
       const ve = folder.at(e.gameMinute);
       const together = dist(positionAt(tl, ve, a, e.gameMinute, M), positionAt(tl, ve, b, e.gameMinute, M));
       expect(together).toBeLessThanOrEqual(24.5);
-      expect(together).toBeLessThanOrEqual(apart + 1e-6);
+      // Never further apart than the meeting spacing (people already standing close together stay close).
+      expect(together).toBeLessThanOrEqual(Math.max(apart, 24) + 1e-6);
       checked++;
       if (checked > 120) break;
     }
@@ -77,5 +78,24 @@ describe('arena positions', () => {
     expect(motionParams(10, 'quick', false).lead).toBeLessThan(15);
     expect(motionParams(1, 'realtime', false).lead).toBeLessThan(0.1);
     expect(motionParams(5, 'standard', true).lead).toBe(0);
+  });
+});
+
+describe('arena positions over many games', () => {
+  it('has everyone at their meeting when it appears, even when meetings come close together', () => {
+    for (const seed of [4242, 7, 99, 2026]) {
+      const g = game(24, seed);
+      const tl = buildTimeline(g.setup, g.log);
+      const folder = new ViewFolder(g.setup, g.log);
+      for (const speed of [0.5, 1, 4]) {
+        const m = motionParams(speed, 'standard', false);
+        for (const e of tl.events) {
+          if (e.participants.length !== 2 || !tl.meets[e.participants[0]!]!.includes(e)) continue;
+          const v = folder.at(e.gameMinute);
+          const [a, b] = e.participants as [string, string];
+          expect(dist(positionAt(tl, v, a, e.gameMinute, m), positionAt(tl, v, b, e.gameMinute, m))).toBeLessThanOrEqual(24.5);
+        }
+      }
+    }
   });
 });

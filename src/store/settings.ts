@@ -1,11 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Pace } from '../../engine';
 
 export type ToastLevel = 'all' | 'major' | 'off';
 
 type Settings = {
-  defaultPace: Pace;
   devTools: boolean;
   /** Cannon and other sounds. */
   sound: boolean;
@@ -15,7 +13,6 @@ type Settings = {
   keepAwake: boolean;
   /** The map's camera follows each new event. */
   follow: boolean;
-  setDefaultPace: (p: Pace) => void;
   setDevTools: (on: boolean) => void;
   setSound: (on: boolean) => void;
   setToasts: (v: ToastLevel) => void;
@@ -27,13 +24,11 @@ type Settings = {
 export const useSettings = create<Settings>()(
   persist(
     (set) => ({
-      defaultPace: 'standard',
       devTools: false,
       sound: true,
       toasts: 'all',
       keepAwake: true,
       follow: false,
-      setDefaultPace: (defaultPace) => set({ defaultPace }),
       setDevTools: (devTools) => set({ devTools }),
       setSound: (sound) => set({ sound }),
       setToasts: (toasts) => set({ toasts }),

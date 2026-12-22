@@ -1,6 +1,6 @@
 // The contestant card (§8.5): who they are, how they're doing, and how they feel about everyone.
 import { useState, type ReactNode } from 'react';
-import { affinityLabel, formatGameTime, ITEM_LABEL, WEAPON_LABEL, type EventEntry, type LogEntry, type Trait, type Traits, type ViewState } from '../../../engine';
+import { affinityLabel, formatGameTime, ITEM_LABEL, QUIRK_INFO, WEAPON_LABEL, type EventEntry, type LogEntry, type ViewState } from '../../../engine';
 import { Avatar } from '../../components/Avatar';
 import { Sheet } from '../../components/Sheet';
 import { DISTRICTS } from '../setup/districts';
@@ -9,14 +9,6 @@ import { listNames } from './outcomes';
 import type { Person } from './person';
 import { groupBadges } from './Roster';
 
-const TRAITS: [Trait, string][] = [
-  ['strength', 'Strength'],
-  ['stealth', 'Stealth'],
-  ['cunning', 'Cunning'],
-  ['survival', 'Survival'],
-  ['loyalty', 'Loyalty'],
-  ['ruthlessness', 'Ruthlessness'],
-];
 const HEALTH: Record<string, string> = { healthy: 'Healthy', wounded: 'Injured', critical: 'Badly hurt' };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -24,7 +16,6 @@ export function ContestantCard({
   id,
   view,
   people,
-  traits,
   saves,
   log,
   onClose,
@@ -33,7 +24,6 @@ export function ContestantCard({
   id: string;
   view: ViewState;
   people: Record<string, Person>;
-  traits: Record<string, Traits>;
   saves: Record<string, number>;
   log: LogEntry[];
   onClose: () => void;
@@ -47,7 +37,6 @@ export function ContestantCard({
   const badges = groupBadges(view);
   const group = c.groupId ? view.groups[c.groupId] : undefined;
   const badge = c.groupId ? badges[c.groupId] : undefined;
-  const t = traits[id];
   const death = c.deathEventSeq !== null ? (log.find((e) => e.seq === c.deathEventSeq) as EventEntry | undefined) : undefined;
 
   const others = Object.keys(view.contestants).filter((x) => x !== id);
@@ -130,19 +119,16 @@ export function ContestantCard({
         </div>
       </dl>
 
-      {t && (
-        <section className="mt-4">
-          <h3 className="text-xs uppercase tracking-[0.2em] text-mute mb-2">Traits</h3>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-            {TRAITS.map(([k, label]) => (
-              <div key={k} className="flex items-center gap-2 text-xs">
-                <div className="w-20 text-mute">{label}</div>
-                <div className="flex-1 h-1.5 rounded-full bg-white/8 overflow-hidden">
-                  <div className="h-full bg-gold rounded-full" style={{ width: `${t[k] * 10}%` }} />
-                </div>
-                <div className="w-4 text-right tabular-nums">{t[k]}</div>
-              </div>
-            ))}
+      {p.quirk && (
+        <section className="mt-4 rounded-xl border border-gold/40 bg-gold/5 px-3 py-2.5 text-sm leading-snug">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-gold mb-1">Quirk · {QUIRK_INFO[p.quirk].label}</div>
+          <div>
+            <span className="text-chip-green font-semibold">Pro </span>
+            {QUIRK_INFO[p.quirk].pro}
+          </div>
+          <div>
+            <span className="text-chip-red font-semibold">Con </span>
+            {QUIRK_INFO[p.quirk].con}
           </div>
         </section>
       )}

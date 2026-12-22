@@ -1,13 +1,11 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import type { Pace } from '../../engine';
 import pkg from '../../package.json';
 import { Screen } from '../components/Screen';
-import { PACE_LABEL } from '../features/feed/paceLabels';
 import { useSettings } from '../store/settings';
 
 export function Settings() {
-  const { defaultPace, setDefaultPace, devTools, setDevTools, sound, setSound, toasts, setToasts, keepAwake, setKeepAwake } = useSettings();
+  const { devTools, setDevTools, sound, setSound, toasts, setToasts, keepAwake, setKeepAwake } = useSettings();
   const taps = useRef(0);
   const [msg, setMsg] = useState('');
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -15,25 +13,13 @@ export function Settings() {
   return (
     <Screen title="Settings">
       <div className="flex flex-col gap-4">
-        <section className="glass rounded-2xl p-4">
-          <div className="text-sm text-mute mb-2">Default pace</div>
-          <div className="grid grid-cols-2 gap-2">
-            {(Object.keys(PACE_LABEL) as Pace[]).map((p) => (
-              <button key={p} onClick={() => setDefaultPace(p)} className={`rounded-xl px-3 py-2 text-left border ${defaultPace === p ? 'border-gold bg-gold/10' : 'border-line'}`}>
-                <div className="font-medium">{PACE_LABEL[p].name}</div>
-                <div className="text-xs text-mute">{PACE_LABEL[p].detail}</div>
-              </button>
-            ))}
-          </div>
-        </section>
-
         <section className="glass rounded-2xl p-4 flex flex-col gap-4">
           <div className="font-display uppercase tracking-wider text-base">While watching</div>
           <Toggle label="Sound" detail={isIos ? 'The cannon, when someone dies. Follows the silent switch on iPhone.' : 'The cannon, when someone dies.'} on={sound} onChange={setSound} />
           <Toggle label="Keep the screen on" detail="While a game is playing." on={keepAwake} onChange={setKeepAwake} />
           <div>
             <div className="font-medium">Pop-up updates</div>
-            <div className="text-xs text-mute mb-2">Over the map, as things happen. At 5x and faster, only the big moments pop up.</div>
+            <div className="text-xs text-mute mb-2">Over the map, as things happen. On Fast, only the big moments pop up.</div>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [

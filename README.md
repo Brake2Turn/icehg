@@ -12,7 +12,7 @@ It's a web app that runs in any phone browser. No app store.
 - Games save automatically and resume where you left off
 
 - Photos (take one or pick from your library), a saved contestant pool, and relationship editing on the create screen
-- An animated arena map: everyone's photo walks around the arena, meets up for each event as it appears, and the map shows fights, deaths, alliances and Gamemaker attacks; day turns to night; tap anyone for their card (traits, kills, who they like and hate)
+- An animated arena map: everyone's photo walks around the arena, meets up for each event as it appears, and the map shows fights, deaths, alliances and Gamemaker attacks; day turns to night; tap anyone for their card (quirk, kills, who they like and hate)
 - Pop-up updates over the map, the feed as a pull-up sheet on phones or a sidebar on bigger screens, a cannon for every death, and the screen stays on while you watch
 
 Coming next: watching games live with friends. See the [roadmap](docs/ICEHG_SPEC.md#13-build-phases).
