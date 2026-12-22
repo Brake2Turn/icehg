@@ -96,3 +96,8 @@ These override §8.1 and §8.3 of the spec at the owner's request.
 - **Drag to swap** needs a ~0.4 s press before the drag starts, so normal scrolling still works; the page scrolls by itself when you drag near the top or bottom edge. Districts stay with the board position; people (and their relationships) move.
 - **In Custom mode**, slots are removed with the ✕ beside them (Tributes view only).
 - **Taking a photo in the claude.ai link** depends on what the phone allows inside that page; "choose from library" always works.
+
+### Owner's note after Phase 2: a dedicated camera button
+This overrides §5.2's "one button" for photos.
+- **Phones and tablets get two buttons: "Take photo"** (gold) opens the camera straight away, using the rear camera because you're usually photographing someone else (the camera app can still flip to selfie). **"Choose photo"** opens the library. Both go through the same circular crop and 256×256 resize. With a photo already set, the camera button reads "Retake photo".
+- **On computers** (no touchscreen, detected with `(pointer: coarse)`) only the single "Add photo" / "Change photo" button shows, because desktop browsers ignore `capture` and would just open a file picker.
