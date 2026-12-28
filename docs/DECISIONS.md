@@ -158,3 +158,4 @@ This overrides §5.2's "one button" for photos.
 
 ### Fixes
 - **The Fallen screen** scrolls when lots of people die on one day (the title used to be cut off) and switches to two columns for more than six names.
+- **`npm run build:artifact` now writes a complete HTML page** (doctype, head with charset, viewport and a `claude:search` description, body), because claude.ai's newer publishing tool no longer wraps the file for us. Publish `artifact/icehg.html` as the artifact's `index.html` unchanged.
